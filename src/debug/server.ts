@@ -261,10 +261,10 @@ export async function stopService(connection: IBMi) {
 export async function getDebugEngineJobs(): Promise<DebugJobs> {
   const rows = await instance.getConnection()?.runSQL(/* sql */`
     select 'SERVER' as TYPE, JOB_NAME
-      from table(QSYS2.ACTIVE_JOB_INFO(JOB_NAME_FILTER => 'QB5ROUTER'))
+      from table(QSYS2.ACTIVE_JOB_INFO(JOB_NAME_FILTER => 'QB5ROUTER')) X
     Union
     select 'SERVICE' as TYPE, JOB_NAME
-      from table(QSYS2.ACTIVE_JOB_INFO(JOB_NAME_FILTER => 'QP0ZSP*'))
+      from table(QSYS2.ACTIVE_JOB_INFO(JOB_NAME_FILTER => 'QP0ZSP*')) X
       where JOB_USER = 'QDBGSRV'`);
 
   return {
@@ -338,7 +338,7 @@ export function refreshDebugSensitiveItems() {
 export async function readActiveJob(connection: IBMi, job: string) {
   try {
     return (await connection.runSQL(
-      `select job_name_short "Job name", job_user "Job user", job_number "Job number", subsystem_library_name concat '/' concat subsystem as "Subsystem",  authorization_name "Current user", job_status "Job status", memory_pool "Memory pool" from table(qsys2.active_job_info(job_name_filter => '${job.substring(job.lastIndexOf('/') + 1)}')) where job_name = '${job}' fetch first row only`
+      `select job_name_short "Job name", job_user "Job user", job_number "Job number", subsystem_library_name concat '/' concat subsystem as "Subsystem",  authorization_name "Current user", job_status "Job status", memory_pool "Memory pool" from table(qsys2.active_job_info(job_name_filter => '${job.substring(job.lastIndexOf('/') + 1)}')) X where job_name = '${job}' fetch first row only`
     )).at(0);
   } catch (error) {
     return String(error);
@@ -358,7 +358,7 @@ export async function readJVMInfo(connection: IBMi, job: string) {
 }
 
 async function openQPRINT(connection: IBMi, job: string) {
-  const lines = (await connection.runSQL(`select SPOOLED_DATA from table (systools.spooled_file_data(job_name => '${job}', spooled_file_name => 'QPRINT')) order by ORDINAL_POSITION`))
+  const lines = (await connection.runSQL(`select SPOOLED_DATA from table (systools.spooled_file_data(job_name => '${job}', spooled_file_name => 'QPRINT')) X order by ORDINAL_POSITION`))
     .map(row => String(row.SPOOLED_DATA));
 
   if (lines.length) {

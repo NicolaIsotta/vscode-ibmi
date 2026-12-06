@@ -291,7 +291,7 @@ export class QSysFS implements vscode.FileSystemProvider {
                     .map(srcPF => [srcPF.name, vscode.FileType.Directory]);
             }
             else if (uri.path === '/') {
-                let statement = `select OBJNAME from table (QSYS2.OBJECT_STATISTICS ('*ALLSIMPLE', 'LIB', '*ALLSIMPLE'))`;
+                let statement = `select OBJNAME from table (QSYS2.OBJECT_STATISTICS ('*ALLSIMPLE', 'LIB', '*ALLSIMPLE')) X`;
 
                 const fsOptions = parseFSOptions(uri);
                 if (fsOptions.libraries) {

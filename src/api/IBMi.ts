@@ -741,7 +741,7 @@ export default class IBMi {
             const [ccsids] = await this.runSQL( /* sql */
               `select CURRENT_NUMERIC_VALUE, CHARACTER_CODE_SET_ID
               from QSYS2.SYSTEM_VALUE_INFO
-              cross join table( QSYS2.QSYUSRINFO( USERNAME => upper('${this.currentUser}') ) )
+              cross join table( QSYS2.QSYUSRINFO( USERNAME => upper('${this.currentUser}') ) ) X
               where SYSTEM_VALUE_NAME = 'QCCSID'`
             );
 
@@ -768,7 +768,7 @@ export default class IBMi {
                     JOB_NAME_FILTER => '*',
                     DETAILED_INFO => 'WORK'
                   )
-                )`);
+                ) X`);
               if (row?.DEFAULT_CCSID) {
                 this.userJobCcsid = Number(row.DEFAULT_CCSID);
               }
@@ -835,7 +835,7 @@ export default class IBMi {
 
       const liblRows = await this.runSQL(/* sql */`
         SELECT TYPE, SYSTEM_SCHEMA_NAME
-          FROM TABLE(QSYS2.QSQLIBL())`);
+          FROM TABLE(QSYS2.QSQLIBL()) X`);
       for (const row of liblRows) {
         switch (row.TYPE) {
           case `USER`:
@@ -1133,7 +1133,7 @@ export default class IBMi {
 
     //Check if exists and get the user defined attribute
     const setLibraryUDA = () => this.runSQL(`call QSYS.QLICOBJD('', '${tempLibrary.padEnd(10)}QSYS      ', '*LIB      ', x'00000001' || x'00000009' || x'0000000A' || cast('CODE4ITEMP' as char(10) for bit data), x'0000000000000000')`);
-    const [libraryAttributes] = (await this.runSQL(`select USER_DEFINED_ATTRIBUTE, QSYS2.QCMDEXC('CHKOBJ OBJ(' concat OBJNAME concat ') OBJTYPE(*LIB) AUT(*CHANGE)') CAN_USE from table(QSYS2.OBJECT_STATISTICS('QSYS','LIB', '${tempLibrary}'))`));
+    const [libraryAttributes] = (await this.runSQL(`select USER_DEFINED_ATTRIBUTE, QSYS2.QCMDEXC('CHKOBJ OBJ(' concat OBJNAME concat ') OBJTYPE(*LIB) AUT(*CHANGE)') CAN_USE from table(QSYS2.OBJECT_STATISTICS('QSYS','LIB', '${tempLibrary}')) X`));
     if (libraryAttributes) {
       //Library exists
       if (libraryAttributes.CAN_USE === 0) {
@@ -1655,7 +1655,7 @@ export default class IBMi {
     library = this.upperCaseName(library);
     let libraryIASP = this.libraryAsps.get(library);
     if (!libraryIASP) {
-      const [row] = await this.runSQL(`select IASP_NAME from table(QSYS2.LIBRARY_INFO('${library}', DETAILED_INFO => 'NO'));`);
+      const [row] = await this.runSQL(`select IASP_NAME from table(QSYS2.LIBRARY_INFO('${library}', DETAILED_INFO => 'NO')) X;`);
       libraryIASP = row?.IASP_NAME ? String(row.IASP_NAME) : "*SYSBAS";
       this.libraryAsps.set(library, libraryIASP);
     }

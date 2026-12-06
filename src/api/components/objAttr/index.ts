@@ -24,7 +24,7 @@ export class ObjAttr implements IBMiComponent {
     const library = connection.getConfig().tempLibrary.toUpperCase();
 
     //Check program object
-    const [pgmRow] = await connection.runSQL(/* sql */`select OBJTEXT from table(QSYS2.OBJECT_STATISTICS('${library}', 'PGM', 'OBJ_ATTR'))`);
+    const [pgmRow] = await connection.runSQL(/* sql */`select OBJTEXT from table(QSYS2.OBJECT_STATISTICS('${library}', 'PGM', 'OBJ_ATTR')) X`);
     if (!pgmRow) {
       return { status: "NotInstalled", remoteSignature: "" };
     }

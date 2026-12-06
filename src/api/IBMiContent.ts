@@ -528,7 +528,7 @@ export default class IBMiContent {
           extract(epoch from (CHANGE_TIMESTAMP))*1000 as CHANGED,
           OBJOWNER         as OWNER,
           OBJDEFINER       as CREATED_BY
-        from table(QSYS2.OBJECT_STATISTICS(OBJECT_SCHEMA => '${localLibrary !== 'QSYS' ? localLibrary : localLibrary.padEnd(10)}', OBJTYPELIST => '${type}'${objectName()}))`;
+        from table(QSYS2.OBJECT_STATISTICS(OBJECT_SCHEMA => '${localLibrary !== 'QSYS' ? localLibrary : localLibrary.padEnd(10)}', OBJTYPELIST => '${type}'${objectName()})) X`;
     }
     else {
       createOBJLIST = /* sql */
@@ -603,7 +603,7 @@ export default class IBMiContent {
     const results = await this.ibmi.runSQL( /*sql*/
       `select PROGRAM_LIBRARY, PROGRAM_NAME, OBJECT_TYPE, SYMBOL_NAME, SYMBOL_USAGE,
                 ARGUMENT_OPTIMIZATION, DATA_ITEM_SIZE
-        from table(qsys2.program_export_import_info('${library}', '${name}', '${type}'))`
+        from table(qsys2.program_export_import_info('${library}', '${name}', '${type}')) X`
     );
     return results.map(result => ({
       programLibrary: result.PROGRAM_LIBRARY,
@@ -1168,7 +1168,7 @@ export default class IBMiContent {
       `With CHGLIBL(SYSTEM_SCHEMA_NAME, TYPE, ORDINAL_POSITION) as ( values (cast(QSYS2.qcmdexc('${command.replace(new RegExp(`'`, 'g'), `''`)}') as Char(1)), 'RESULT', 0 ) )
       SELECT SYSTEM_SCHEMA_NAME, TYPE, ORDINAL_POSITION From CHGLIBL
       union all
-      SELECT SYSTEM_SCHEMA_NAME, TYPE, ORDINAL_POSITION FROM TABLE(QSYS2.QSQLIBL())
+      SELECT SYSTEM_SCHEMA_NAME, TYPE, ORDINAL_POSITION FROM TABLE(QSYS2.QSQLIBL()) X
       ORDER BY ORDINAL_POSITION
     `);
     return libraryList.reduce((result, row) => {

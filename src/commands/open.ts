@@ -173,7 +173,7 @@ export function registerOpenCommands(instance: Instance): Disposable[] {
       // Create a cache for Schema if autosuggest enabled
       const libraryLoading = connection.runSQL(/* sql */`
           select OBJNAME NAME, ifNull(OBJTEXT, '') TEXT
-          from table(QSYS2.object_statistics(OBJECT_SCHEMA => '*ALL', OBJTYPELIST => '*LIB'))
+          from table(QSYS2.object_statistics(OBJECT_SCHEMA => '*ALL', OBJTYPELIST => '*LIB')) X
           order by OBJNAME`
       ).then(resultSetLibrary => {
         schemaItems = resultSetLibrary.map(row => ({
@@ -300,7 +300,7 @@ export function registerOpenCommands(instance: Instance): Disposable[] {
                 select trim(cast( SYSTEM_TABLE_MEMBER as char( 10 ) )) as SYSTEM_TABLE_MEMBER
                      , ifnull( TEXT, '' ) as PARTITION_TEXT
                      , ifnull( SOURCE_TYPE, '' ) as SOURCE_TYPE
-                  from TABLE(qsys2.PARTITION_STATISTICS(RPAD('${selectionSplit[0]}', 10), RPAD('${selectionSplit[1]}', 10)))
+                  from TABLE(qsys2.PARTITION_STATISTICS(RPAD('${selectionSplit[0]}', 10), RPAD('${selectionSplit[1]}', 10))) X
                   ${filterText ? `where SYSTEM_TABLE_MEMBER like '${filterText.replaceAll('_', '+_')}%' escape '+'` : ``}
                  order by 1
               `);

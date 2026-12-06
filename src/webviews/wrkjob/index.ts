@@ -51,7 +51,7 @@ export namespace JobLogUI {
         }
 
         if (!jobName) {
-          const currentJob = await connection.runSQL(`select JOB_NAME as JOBNAME from table(qsys2.active_job_info(job_name_filter => '*', detailed_info => 'NONE'))`);
+          const currentJob = await connection.runSQL(`select JOB_NAME as JOBNAME from table(qsys2.active_job_info(job_name_filter => '*', detailed_info => 'NONE')) X`);
 
           jobName = await vscode.window.showInputBox({
             placeHolder: vscode.l10n.t("000000/USER/MYJOB"),
@@ -123,7 +123,7 @@ export namespace JobLogUI {
 
     // Total count for pagination
     const countRows = await connection.runSQL(
-      `SELECT COUNT(*) AS TOTAL FROM TABLE(QSYS2.JOBLOG_INFO('${jobName}'))${whereClause}`
+      `SELECT COUNT(*) AS TOTAL FROM TABLE(QSYS2.JOBLOG_INFO('${jobName}')) X${whereClause}`
     );
     const total = countRows.length ? Number(countRows[0].TOTAL) : 0;
 
@@ -138,7 +138,7 @@ export namespace JobLogUI {
          FROM_LIBRARY CONCAT '/' CONCAT FROM_PROGRAM AS FROM_PROGRAM,
          MESSAGE_LIBRARY CONCAT '/' CONCAT MESSAGE_FILE AS MESSAGE_FILE,
          TO_CHAR(MESSAGE_TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS MESSAGE_TIMESTAMP
-       FROM TABLE(QSYS2.JOBLOG_INFO('${jobName}'))${whereClause}
+       FROM TABLE(QSYS2.JOBLOG_INFO('${jobName}')) X${whereClause}
        ORDER BY ORDINAL_POSITION DESC
        LIMIT ${pageSize} OFFSET ${offset}`
     );

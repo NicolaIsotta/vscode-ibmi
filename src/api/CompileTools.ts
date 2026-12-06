@@ -144,12 +144,12 @@ export namespace CompileTools {
                   from table(QSYS2.SPOOLED_FILE_INFO(
                     USER_DATA => '${spooledUserData}',
                     STATUS => '*HELD'
-                  ))
+                  )) SF
                   cross join table(SYSTOOLS.SPOOLED_FILE_DATA(
                     JOB_NAME => QUALIFIED_JOB_NAME,
                     SPOOLED_FILE_NAME => SPOOLED_FILE_NAME,
                     SPOOLED_FILE_NUMBER => SPOOLED_FILE_NUMBER
-                  ))                  
+                  )) SD                  
                   order by CREATION_TIMESTAMP, SPOOLED_FILE_NUMBER, ORDINAL_POSITION
                 `)).map(row => row.LINE as string).join("\n");
                 callbacks.onStdout?.(Buffer.from(`\nSpooled files:\n${commandResult.stdout}\n`));

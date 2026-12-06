@@ -297,7 +297,7 @@ async function getRemoteSection() {
           const [osVersionRow] = await connection.runSQL(`Select Substring(DATA_AREA_VALUE, 0, 7) as OS ` +
             `From TABLE(QSYS2.DATA_AREA_INFO(` +
             `DATA_AREA_NAME => 'QSS1MRI',` +
-            `DATA_AREA_LIBRARY => 'QUSRSYS'))` +
+            `DATA_AREA_LIBRARY => 'QUSRSYS')) X ` +
             `Fetch first row only`);
 
           Object.assign(osVersion, osVersionRow);
